@@ -9,10 +9,17 @@ inputs:
 runs:
   using: "composite"
   steps:
+    - name: fetch shared ci scripts
+      shell: bash --noprofile --norc -eo pipefail -x {0}
+      run: |
+        mkdir -p /tmp/shared-ci
+        curl -sL https://github.com/subhamkrai/test-centralised-ci/archive/refs/heads/ci/shared-scripts.tar.gz | tar xz -C /tmp/shared-ci --strip-components=1
+        chmod +x /tmp/shared-ci/scripts/common/*.sh
+
     - name: collect common logs
       shell: bash --noprofile --norc -eo pipefail -x {0}
       run: |
-        tests/scripts/collect-logs.sh
+        /tmp/shared-ci/scripts/common/collect-logs.sh
 
     - name: Upload canary test result
       uses: actions/upload-artifact@v2

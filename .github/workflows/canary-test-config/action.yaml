@@ -8,10 +8,18 @@ inputs:
 runs:
   using: "composite"
   steps:
+    - name: fetch shared ci scripts
+      shell: bash --noprofile --norc -eo pipefail -x {0}
+      run: |
+        mkdir -p /tmp/shared-ci
+        curl -sL https://github.com/subhamkrai/test-centralised-ci/archive/refs/heads/ci/shared-scripts.tar.gz | tar xz -C /tmp/shared-ci --strip-components=1
+        chmod +x /tmp/shared-ci/scripts/rook/*.sh
+        chmod +x /tmp/shared-ci/scripts/common/*.sh
+
     - name: manually remove gcloud
       shell: bash --noprofile --norc -eo pipefail -x {0}
       run: |
-        tests/scripts/github-action-helper.sh remove_gcloud_in_runner
+        /tmp/shared-ci/scripts/rook/github-action-helper.sh remove_gcloud_in_runner
 
     - name: Free Disk Space (Ubuntu)
       uses: jlumbroso/free-disk-space@main
@@ -29,16 +37,16 @@ runs:
     - name: Setup Minikube
       shell: bash --noprofile --norc -eo pipefail -x {0}
       run: |
-        tests/scripts/github-action-helper.sh install_minikube_with_none_driver v1.27.3
+        /tmp/shared-ci/scripts/rook/github-action-helper.sh install_minikube_with_none_driver v1.27.3
 
     - name: install deps
       shell: bash --noprofile --norc -eo pipefail -x {0}
-      run: tests/scripts/github-action-helper.sh install_deps
+      run: /tmp/shared-ci/scripts/rook/github-action-helper.sh install_deps
 
     - name: print k8s cluster status
       shell: bash --noprofile --norc -eo pipefail -x {0}
-      run: tests/scripts/github-action-helper.sh print_k8s_cluster_status
+      run: /tmp/shared-ci/scripts/rook/github-action-helper.sh print_k8s_cluster_status
 
     - name: build rook
       shell: bash --noprofile --norc -eo pipefail -x {0}
-      run: tests/scripts/github-action-helper.sh build_rook
+      run: /tmp/shared-ci/scripts/rook/github-action-helper.sh build_rook
